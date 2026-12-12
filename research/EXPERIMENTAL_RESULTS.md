@@ -129,7 +129,7 @@ From [ablation_shap_stability_comparison.csv](file:///c:/Users/hp/.gemini/antigr
 
 ## 6. Multi-Seed Reproducibility Audit ($A_0$ Baseline vs. $A_4$ RobustCons Across Seeds 42, 101, 202)
 
-To verify that the reported performance gains are robust to random parameter initialization and stochastic data batching, the core baseline ($A_0$) and proposed model ($A_4$) were independently trained and evaluated across three distinct random seeds (`42, 101, 202`) on the frozen test set ($N=15,000$). 
+To verify that the reported performance gains are robust to random parameter initialization and stochastic data batching, the core baseline ($A_0$) and proposed model ($A_4$) were independently trained and evaluated across three distinct random seeds (`42, 101, 202`). Each seed draws its own 70/15/15 split, so the three test sets ($N=15,000$ each) differ. 
 
 All $A_4$ variants utilize validation-selected calibrators and thresholds fitted strictly on the $15,001$-row validation split. Below are the empirical **Mean $\pm$ Standard Deviation** across all 11 experimental regimes (from [multiseed_a0_vs_a4_summary.csv](file:///c:/Users/hp/.gemini/antigravity-ide/scratch/model-training-diabeties-ds-/diabetes-tabtransformer/research_extensions/outputs/metrics/multiseed_a0_vs_a4_summary.csv)):
 
@@ -217,7 +217,7 @@ Honest reporting of negative findings and architectural trade-offs is essential 
 
 3. **Single-Feature Categorical Missingness Saturation:**
    - In the consensus 8-feature subset, only one feature is categorical: `family_history_diabetes` (binary: 0 or 1).
-   - Under MCAR 20% corruption, injecting missing tokens into this single binary feature maps observed values to `[MISSING]` without providing rich contextual cross-attention alternatives. The primary robustness gains of TabTransformer arise from the numerical missingness mask embeddings and multi-glycemic cross-attention.
+   - Under MCAR 20% corruption, injecting missing tokens into this single binary feature maps observed values to `[MISSING]` without providing rich contextual cross-attention alternatives. **Correction (Stage 8):** this section previously credited "multi-glycemic cross-attention". A4 has one categorical token and numerical features never enter the Transformer, so no such attention exists. The gains come from corruption-augmented training with missingness flags; see Section 11.
 
 ---
 
@@ -263,4 +263,25 @@ To confirm that the performance gains of $A_4$ over $A_0$ are statistically indi
 - [x] **Transparent XAI Audit:** SHAP Permutation Explainer additivity verified ($< 5.3 \times 10^{-8}$ error); attribution redistribution mechanism validated under missingness.
 - [x] **Code & Checkpoint Reproducibility:** All code, random seeds, environments, and trained checkpoints isolated in `diabetes-tabtransformer/research_extensions/`.
 
+---
 
+## 11. Stages 8–10: Controls, Conformal Triage & Sequential Coverage
+
+Scripts are in `diabetes-tabtransformer/research_extensions/`; outputs are in its `outputs/metrics/`. Full write-up: `research/paper/`.
+
+1. **Controls (`run_control_baselines.py`, `controls_*.csv`).** An MLP without the Transformer, trained like A4, is within 0.24 accuracy points in all 11 scenarios. Gradient boosting with the same augmentation matches A4 (84.57% vs 84.61% without HbA1c). The ADA rule alone scores 92.20% on complete records.
+2. **Pattern-conditional conformal sets (`run_conformal_triage.py`, `conformal_lab_patterns.csv`).** Without HbA1c at a 95% target, coverage of non-diabetic patients is 79.2% with complete-record calibration and 95.0% with pattern-specific calibration.
+3. **Sequential ordering (`run_sequential_coverage.py`, `conformal_sequential.csv`).** Stopping at the first decisive set lowers coverage to 82.6% (90% target). Splitting alpha across 4 stages restores 94.7% with 1.52 of 3 tests ordered.
+4. **Negative findings.** A patient-level ordering policy is no better than the fixed order HbA1c, fasting, postprandial glucose. Low-risk calls are only 81.4% correct, so the method must not be used to rule diabetes out.
+
+---
+
+## 12. Stages 11–15: Decision Intervals, Clinician Ordering, Subgroups, TabPFN, NHANES
+
+Scripts are in `diabetes-tabtransformer/research_extensions/`; outputs are in its `outputs/metrics/`. Values are at a 90% target.
+
+1. **Decision intervals (`run_decision_intervals.py`, `decision_intervals.csv`).** For a deferred record, the engine scans the recommended test and returns the value ranges giving low risk / undecided / diabetes likely (also served by `/api/triage`). The learned "diabetes likely" cut-off is HbA1c 6.50% (5th–95th percentile 6.45–6.53) and fasting glucose 126 mg/dL, the ADA thresholds. Only 59% of patients deferred with fasting glucose alone have any HbA1c value that gives low risk; once HbA1c is known, 94% of true fasting-glucose values fall in the undecided range.
+2. **Clinician-driven ordering (`run_informative_missingness.py`, `informative_missingness.csv`).** With simulated MAR ordering, imposed-pattern calibration covers 73.2% of diabetic patients arriving with fasting glucose only. Propensity-weighted calibration (weights from unlabelled order logs) gives 90.2%, the labelled oracle 90.5%; decided rate falls from 59% to 45%.
+3. **Subgroups (`run_subgroup_coverage.py`, `subgroup_coverage*.csv`).** Kaggle: 39 of 768 group×class×pattern cells have p < 0.05 for under-coverage (chance level), 0 after Benjamini–Hochberg. Per-group (Mondrian) calibration only adds noise.
+4. **TabPFN v2 (`run_tabpfn_control.py`, `tabpfn_control.csv`, 2,000 test patients per seed).** With clean context it collapses without HbA1c (60.3% accuracy, AUC 0.49), like A0. With augmented context it is within 0.98 points of A4 everywhere; 0 of 33 McNemar tests survive Bonferroni.
+5. **NHANES 2011–2016 (`run_nhanes_validation.py`, `nhanes_*.csv`, n = 7,413, 50 splits).** Outcome: diagnosed or HbA1c ≥ 6.5 or FPG ≥ 126. The OGTT is missing for 74% of diabetic adults. The Kaggle-trained A4 reaches AUC 0.960 without retraining (NHANES-trained HGB 0.982). Kaggle thresholds hold while fasting glucose is present but fall to 73.8% without it. For HGB-NHANES, marginal calibration covers 65.3% of non-diabetic adults without an OGTT; real-pattern calibration 89.5%. Group coverage ranges 87.7–94.4% (Black and Mexican American non-diabetic adults ≈ 88%, Asian non-diabetic adults 94%). NHANES files are downloaded on demand and git-ignored.

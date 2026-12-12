@@ -15,7 +15,10 @@ import numpy as np
 import pandas as pd
 from flask import Flask, render_template, request, jsonify, make_response
 
+from triage_api import triage_bp
+
 app = Flask(__name__)
+app.register_blueprint(triage_bp)
 
 @app.after_request
 def add_cors_headers(response):
@@ -259,6 +262,7 @@ def api_health():
     return jsonify({
         'status': 'healthy',
         'service': 'Diabetes Prediction Clinical API',
+        'using_fallback_models': isinstance(rf_model, ClinicalFallbackModel),
         'models_available': ['random_forest', 'logistic_regression'],
         'default_model': 'random_forest'
     })

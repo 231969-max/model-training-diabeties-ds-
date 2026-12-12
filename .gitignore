@@ -13,3 +13,6 @@ dist/
 # Research reference papers (copyrighted binary PDFs excluded from VCS)
 researchpapers/
 
+
+# Public NHANES files, downloaded on demand by run_nhanes_validation.py
+diabetes-tabtransformer/data/nhanes/

@@ -93,9 +93,14 @@ export class App implements OnInit {
   };
 
   public selectedModelKey: 'random_forest' | 'logistic_regression' = 'random_forest';
-  public isSubmitting = false;
+  // Signal-backed: the app is zoneless, so plain fields set in HTTP callbacks would not re-render.
+  private readonly submitting = signal(false);
+  public get isSubmitting(): boolean { return this.submitting(); }
+  public set isSubmitting(v: boolean) { this.submitting.set(v); }
   public errorMessage: string | null = null;
-  public predictionResult: PredictionResult | null = null;
+  private readonly result = signal<PredictionResult | null>(null);
+  public get predictionResult(): PredictionResult | null { return this.result(); }
+  public set predictionResult(v: PredictionResult | null) { this.result.set(v); }
 
   // Options for categorical dropdowns
   public readonly categoricalOptions = {

@@ -42,6 +42,34 @@ $$\text{Code Modification} \longrightarrow \text{Git Commit \& Push} \longrighta
 
 ---
 
+## 🐳 Run with Docker
+
+```bash
+docker compose up --build        # add -d to run in the background
+docker compose ps                # both services should show (healthy)
+docker compose down
+```
+
+| URL | What it is |
+| :--- | :--- |
+| http://localhost:4200 | Angular dashboard |
+| http://localhost:5000/triage | Triage page for records with missing lab results |
+| http://localhost:5000/api/health | API health; `using_fallback_models` must be `false` |
+
+Example API call with HbA1c not measured. The answer is either a decision or the test to order next:
+
+```bash
+curl -X POST http://localhost:5000/api/triage -H "Content-Type: application/json" -d '{"age": 52, "bmi": 29, "glucose_fasting": 110}'
+```
+
+[docker-build.yml](.github/workflows/docker-build.yml) runs the triage tests, builds both images, starts them and checks three endpoints on every push or pull request to `main`. It does not deploy anything.
+
+The method and results are described in [research/paper/](research/paper/). To regenerate them, run `run_control_baselines.py`, `run_conformal_triage.py` and `run_sequential_coverage.py` in `diabetes-tabtransformer/research_extensions/`, then `make_figures.py` and `build_paper.py` in `research/paper/`.
+
+This is a research demonstration on a partly synthetic dataset, not a medical device.
+
+---
+
 ## 1. Research Objective
 This repository contains a full, reproducible implementation of the research paper **"Classification of Health Indicators for Diabetes Mellitus Prediction Using a TabTransformer Model on Clinical Tabular Data"**.
 
