@@ -27,16 +27,12 @@ jobs:
       - name: API, proxy and CORS checks
         run: bash tests/e2e/api.sh
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
+      # The image version must match @playwright/test in tests/e2e/package.json.
       - name: Browser tests (Playwright)
-        working-directory: tests/e2e
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
-          npx playwright test
+          docker run --rm --network host --ipc host -e CI=true \
+            -v "$PWD/tests/e2e:/src:ro" mcr.microsoft.com/playwright:v1.56.1-noble \
+            bash -c 'mkdir /e2e && cd /e2e && cp /src/*.js /src/*.json . && npm ci && npx playwright test'
 
       - name: Install monitoring with Ansible
         run: docker compose run --rm ansible
