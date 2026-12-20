@@ -1,72 +1,88 @@
-# Clinical Diabetes Risk Prediction System & Automated CI/CD Pipeline
+# Diabetes Triage with Incomplete Lab Results
 
-[![CI/CD Pipeline](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/deploy.yml/badge.svg)](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/deploy.yml)
-[![Live GitHub Pages](https://img.shields.io/badge/Live%20Website-GitHub%20Pages-brightgreen)](https://231969-max.github.io/model-training-diabeties-ds-/)
-[![Frontend](https://img.shields.io/badge/Frontend-Angular%20Standalone-dd0031)](frontend)
-[![Backend](https://img.shields.io/badge/Backend-Flask%20REST%20API-000000)](app.py)
+[![Backend CI](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/frontend-ci.yml)
+[![Integration and E2E](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/integration-e2e.yml/badge.svg)](https://github.com/231969-max/model-training-diabeties-ds-/actions/workflows/integration-e2e.yml)
 
-**Live Deployed Application**: [https://231969-max.github.io/model-training-diabeties-ds-/](https://231969-max.github.io/model-training-diabeties-ds-/)
+Predicts diabetes when some lab tests are missing. The system either decides or recommends the test to order next, and states which results of that test would settle the case.
 
----
+This is a research demonstration on a partly synthetic dataset, not a medical device.
 
-## 🚀 Lab Requirement: CI/CD Automated Deployment
+## Run it
 
-### Automated Workflow Pipeline Architecture:
-$$\text{Code Modification} \longrightarrow \text{Git Commit \& Push} \longrightarrow \text{GitHub Actions CI (Test \& Build)} \longrightarrow \text{Automatic CD (GitHub Pages)} \longrightarrow \text{Live Website Updated}$$
-
-1. **Frontend**: Standalone **Angular** clinical dashboard (`frontend/`) with real-time probability meters, clinical preset profiles, and dual-model evaluator (Random Forest & Logistic Regression).
-2. **Backend**: Python **Flask REST API** (`app.py`) providing `/api/predict`, `/api/health`, and `/api/models` with CORS integration.
-3. **CI Validation**: GitHub Actions automatically triggers on push to `main`:
-   - Runs Flask backend tests (`python test_app.py`)
-   - Installs frontend packages (`npm ci`)
-   - Runs Angular unit tests (`npm run test:ci` via Vitest)
-   - Builds optimized production bundles with base-href (`npm run build:gh-pages`)
-4. **CD Deployment**: Automatically deploys the production bundle to GitHub Pages (`actions/deploy-pages@v4` & `peaceiris/actions-gh-pages@v4`).
-
-### 🔬 Live Lab Demonstration Step-by-Step:
-1. Open VS Code in this repository.
-2. Make a small visible change in any frontend file:
-   - In `frontend/src/app/app.html`, change the banner title or subtitle text.
-   - Or in `frontend/src/app/app.css`, change an accent color (e.g. `--primary` or `--accent-emerald`).
-   - Or in `frontend/src/app/app.ts`, change `pipelineVersion` or `labVerificationBadge`.
-3. Commit and push the change to GitHub:
-   ```bash
-   git add .
-   git commit -m "feat: lab live demo code update"
-   git push origin main
-   ```
-4. Open the **Actions** tab on GitHub:
-   - Observe **CI - Validation & Build** succeed.
-   - Observe **CD - Deployment to GitHub Pages** deploy automatically.
-5. Refresh the live site: [https://231969-max.github.io/model-training-diabeties-ds-/](https://231969-max.github.io/model-training-diabeties-ds-/) and verify the change is live!
-
----
-
-## 🐳 Run with Docker
+Requires Docker.
 
 ```bash
-docker compose up --build        # add -d to run in the background
-docker compose ps                # both services should show (healthy)
-docker compose down
+docker compose up -d --build --wait
+docker compose down                    # stop
 ```
 
 | URL | What it is |
 | :--- | :--- |
-| http://localhost:4200 | Angular dashboard |
-| http://localhost:5000/triage | Triage page for records with missing lab results |
-| http://localhost:5000/api/health | API health; `using_fallback_models` must be `false` |
+| http://localhost:4200 | Angular dashboard (baseline classifiers) |
+| http://localhost:4200/triage | Triage page for records with missing lab results (proposed method) |
+| http://localhost:5000/api/health | API health; returns 503 unless every model file loads |
 
-Example API call with HbA1c not measured. The answer is either a decision or the test to order next:
+Ports and allowed CORS origins can be changed in `.env`; copy [.env.example](.env.example).
 
 ```bash
-curl -X POST http://localhost:5000/api/triage -H "Content-Type: application/json" -d '{"age": 52, "bmi": 29, "glucose_fasting": 110}'
+curl -X POST http://localhost:4200/api/triage -H "Content-Type: application/json" -d '{"age": 52, "bmi": 29, "glucose_fasting": 110}'
 ```
 
-[docker-build.yml](.github/workflows/docker-build.yml) runs the triage tests, builds both images, starts them and checks three endpoints on every push or pull request to `main`. It does not deploy anything.
+| Endpoint | Purpose |
+| :--- | :--- |
+| `POST /api/triage` | Triage of a record with any subset of the 8 inputs; optional `alpha` of 0.10 or 0.05 |
+| `POST /api/predict` | Baseline random forest or logistic regression (`model_choice`); absent inputs use defaults |
+| `GET /api/models`, `GET /api/defaults` | Published metrics; form defaults and options |
 
-The method and results are described in [research/paper/](research/paper/). To regenerate them, run `run_control_baselines.py`, `run_conformal_triage.py` and `run_sequential_coverage.py` in `diabetes-tabtransformer/research_extensions/`, then `make_figures.py` and `build_paper.py` in `research/paper/`.
+## Project map
 
-This is a research demonstration on a partly synthetic dataset, not a medical device.
+| Capstone step | Where |
+| :--- | :--- |
+| 1. Research and dataset | [diabetes-tabtransformer/](diabetes-tabtransformer/), [research/](research/) |
+| 2. PHP backend, Angular frontend | [backend/](backend/), [frontend/](frontend/) |
+| 3. Git and GitHub | [.gitignore](.gitignore), [.env.example](.env.example) |
+| 4. CI | [backend-ci.yml](.github/workflows/backend-ci.yml), [frontend-ci.yml](.github/workflows/frontend-ci.yml), [integration-e2e.yml](.github/workflows/integration-e2e.yml) |
+| 5. Docker and Compose | [backend/Dockerfile](backend/Dockerfile), [frontend/Dockerfile](frontend/Dockerfile), [compose.yaml](compose.yaml) |
+| 6. AWS EC2 | [deploy/ec2/](deploy/ec2/) |
+| 7. Ansible | [ansible/](ansible/) |
+| 8. LaTeX paper | [research/paper/latex/](research/paper/latex/) |
+| Submission video | [docs/VIDEO_GUIDE.md](docs/VIDEO_GUIDE.md) |
+
+[deploy.yml](.github/workflows/deploy.yml) also publishes the dashboard, without the API, to [GitHub Pages](https://231969-max.github.io/model-training-diabeties-ds-/). There the dashboard shows a built-in estimate and not the trained models.
+
+## Tests
+
+```bash
+# Backend: PHPUnit, including a comparison with the Python models
+docker build --target test -t diabetes-backend-test backend && docker run --rm diabetes-backend-test
+
+# Frontend
+cd frontend && npm ci && npm run test:ci
+
+# Running containers: API, CORS, browser
+bash tests/e2e/api.sh
+cd tests/e2e && npm ci && npx playwright install chromium && npm test
+
+# Monitoring: the second run must report changed=0
+docker compose run --rm ansible
+```
+
+Ansible changes live containers, so run it again after a container is recreated.
+
+## How the PHP backend runs the models
+
+[backend/tools/export_models.py](backend/tools/export_models.py) converts the trained scikit-learn models to files that PHP evaluates directly, and stores reference outputs for the tests. Run it again after retraining. [backend/src/TriageEngine.php](backend/src/TriageEngine.php) is a port of [triage_core.py](triage_core.py), which the experiments use.
+
+## Build the paper
+
+```bash
+python research/paper/make_figures.py    # figures from the experiment CSVs
+python research/paper/build_latex.py     # latex/main.tex with current numbers
+bash research/paper/compile.sh           # latex/main.pdf
+```
+
+For Overleaf, zip the folder `research/paper/latex` and choose **New Project → Upload Project**. Text that the authors still have to fill in is red in the PDF.
 
 ---
 
@@ -245,99 +261,9 @@ While methodology and architecture are replicated with 100% fidelity, the reprod
 
 ---
 
-## 11. Complete Monorepo Project Structure
-```
-model-training-diabeties-ds-/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml                       # GitHub Actions CI/CD Pipeline
-├── frontend/                                # Angular Standalone Frontend
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── app.ts                       # Dual-model logic, presets & inference
-│   │   │   ├── app.html                     # Clinical dashboard UI & verification banner
-│   │   │   ├── app.css                      # Modern responsive styling
-│   │   │   ├── app.spec.ts                  # Vitest unit test suite
-│   │   │   ├── app.config.ts                # Application configuration & HTTP client
-│   │   │   └── app.routes.ts                # Routing configuration
-│   │   ├── index.html                       # HTML template with Google Fonts
-│   │   ├── styles.css                       # Global design system & tokens
-│   │   └── main.ts                          # App bootstrap
-│   ├── angular.json                         # Angular CLI configuration
-│   ├── package.json                         # Frontend dependencies & scripts
-│   └── tsconfig.json                        # TypeScript configuration
-├── app.py                                   # Flask Backend REST API & HTML Dashboard
-├── test_app.py                              # Automated Flask unit & API tests
-├── requirements.txt                         # Root Python backend dependencies
-├── random_forest_diabetes_model.pkl         # 100-Tree Random Forest trained pipeline
-├── logistic_regression_diabetes_model.pkl   # Logistic Regression baseline pipeline
-├── templates/
-│   └── index.html                           # Original Flask Jinja template
-├── static/
-│   ├── style.css                            # Original Flask stylesheet
-│   └── random_forest_roc_curve.png          # Verified ROC Curve artifact
-├── diabetes_random_forest_reproduction/     # JUTITI Random Forest research paper reproduction
-├── diabetes-tabtransformer/                 # JoCoSiR TabTransformer research paper reproduction
-└── README.md                                # Full Documentation & Lab Guide
-```
+## 11. Research Novelty: Robustness-Aware, Calibrated & Explanation-Stable TabTransformer
 
----
-
-## 12. Local Development & Testing Guide
-
-### 1. Run the Flask Backend API
-```bash
-# Install backend dependencies
-pip install -r requirements.txt
-
-# Run backend unit tests
-python test_app.py
-
-# Start Flask development server
-python app.py
-# Server runs on: http://127.0.0.1:5000
-# Health check:  http://127.0.0.1:5000/api/health
-```
-
-### 2. Run the Angular Frontend
-```bash
-# Navigate to frontend directory
-cd frontend
-
-# Install npm dependencies
-npm install
-
-# Run frontend unit tests (Vitest)
-npm run test:ci
-
-# Start Angular local development server
-npm start
-# Open browser at: http://localhost:4200
-```
-
-### 3. Build Production Bundle for GitHub Pages
-```bash
-cd frontend
-npm run build:gh-pages
-```
-
----
-
-## 13. Summary of CI/CD Automated Workflow for Evaluator
-| Stage | Component | Tools / Runners | Verification Check |
-|---|---|---|---|
-| **Code Edit** | HTML / CSS / TS | VS Code | Quick edit to header or styling |
-| **Push** | Git Version Control | Git CLI (`git push origin main`) | Triggers GitHub Actions workflow |
-| **CI: Backend Test** | Python Flask API | Python 3.10 / `pytest` / `test_app.py` | 100% assertions passed |
-| **CI: Frontend Test** | Angular 22 & Vitest | Node.js 22 / Vitest | 5/5 unit tests passed |
-| **CI: Build** | Production Build | `@angular/build` with base-href | Generates optimized static bundle |
-| **CD: Deploy** | GitHub Pages Deployment | `actions/deploy-pages@v4` & `gh-pages` | Publishes live site with 0 downtime |
-
----
-
-## 14. Research Novelty: Robustness-Aware, Calibrated & Explanation-Stable TabTransformer
-
-### 14.1 Research Title
+### 11.1 Research Title
 **Robustness-Aware, Calibrated, and Explanation-Stable TabTransformer for Clinical Diabetes Prediction**
 
 Detailed theoretical background, literature gap analysis, and implementation roadmap are documented in the [`research/`](research/) suite:
@@ -351,7 +277,7 @@ Detailed theoretical background, literature gap analysis, and implementation roa
 
 ---
 
-### 14.2 Research Contribution
+### 11.2 Research Contribution
 While deep tabular architectures like **TabTransformer** achieve high clean-data classification accuracy, real-world clinical screening and telehealth deployments rarely guarantee complete, noise-free laboratory profiles. In clinical workflows, fasting glucose or HbA1c may be omitted due to patient non-compliance, emergency triage, or assay unavailability.
 
 The proposed **$A_4$ (RobustCons TabTransformer)** architecture addresses these vulnerabilities by integrating:
@@ -364,7 +290,7 @@ The proposed **$A_4$ (RobustCons TabTransformer)** architecture addresses these 
 
 ---
 
-### 14.3 Multi-Seed Experimental Benchmark ($A_0$ Baseline vs. $A_4$ Robust)
+### 11.3 Multi-Seed Experimental Benchmark ($A_0$ Baseline vs. $A_4$ Robust)
 To guarantee rigorous academic reproducibility, both the baseline ($A_0$) and proposed model ($A_4$) were independently trained and evaluated across **three random seeds (`42, 101, 202`)** on the untouched test partition ($N = 15,000$). 
 
 The table below presents the verified **Mean Accuracy** across corruption regimes:
@@ -400,7 +326,7 @@ From [multiseed_a0_vs_a4_summary.csv](diabetes-tabtransformer/research_extension
 
 ---
 
-### 14.4 Forensic Dataset & Diagnostic Rule Audit
+### 11.4 Forensic Dataset & Diagnostic Rule Audit
 A thorough forensic audit of the 100,000 patient records was conducted ([audit_forensics_report.json](diabetes-tabtransformer/research_extensions/outputs/metrics/audit_forensics_report.json)):
 1. **ADA Diagnostic Cutoffs & Label Determinism**:
    - $P(\text{diagnosed\_diabetes} = 1 \mid \text{hba1c} \ge 6.5) = 1.0000$ (51,105 patients, exactly 0 false positives).
@@ -418,7 +344,7 @@ A thorough forensic audit of the 100,000 patient records was conducted ([audit_f
 
 ---
 
-### 14.5 Validation Protocols & Statistical Significance
+### 11.5 Validation Protocols & Statistical Significance
 1. **Strict Data Leakage Prevention**:
    - The 70/15/15 split ($N = 69,999 / 15,001 / 15,000$) ensures zero patient overlap ($\text{Train} \cap \text{Val} = \emptyset, \text{Train} \cap \text{Test} = \emptyset$).
    - Imputers, scalers, encoders, and consensus feature selectors are fitted **strictly on training data**.
@@ -434,7 +360,7 @@ A thorough forensic audit of the 100,000 patient records was conducted ([audit_f
 
 ---
 
-### 14.6 Explainability & SHAP Stability Audit
+### 11.6 Explainability & SHAP Stability Audit
 Audited across $n = 500$ stratified test patients using `shap.PermutationExplainer` ([a4_robustcons8_tabtransformer_shap_global_importance.csv](diabetes-tabtransformer/research_extensions/outputs/metrics/a4_robustcons8_tabtransformer_shap_global_importance.csv)):
 - **Additivity Verification**: Max absolute additivity error is $< 5.3 \times 10^{-8}$ (mean $8.51 \times 10^{-9}$), confirming mathematical convergence.
 - **Attribution Redistribution**: When HbA1c is omitted, baseline $A_0$ continues attributing $0.3573$ mean $|SHAP|$ to the *missing* feature (due to static median imputation), causing local explanation cosine similarity to collapse to **$0.0608$** and global Top-3 Jaccard to $0.5000$.
@@ -442,7 +368,7 @@ Audited across $n = 500$ stratified test patients using `shap.PermutationExplain
 
 ---
 
-### 14.7 Research Limitations & Threats to Validity
+### 11.7 Research Limitations & Threats to Validity
 1. **Semi-Synthetic Label Characteristics**: The 100,000-record dataset displays near-deterministic ADA rule adherence (92.11% match). Results cannot be cited as proof of real-world clinical effectiveness without external validation on natural EHR cohorts (e.g., MIMIC-IV, UK Biobank, or NHANES).
 2. **Simulation of Clinical Corruption**: Synthetic MCAR missingness and Gaussian noise model measurement failure and assay variance, but do not fully reflect complex clinical Missing Not At Random (MNAR) processes (e.g., tests ordered selectively based on patient acuity).
 3. **Calibration Under Shift**: Non-parametric calibration (Isotonic Regression) fails catastrophically under covariate shift (validation AUC dropped from $0.9473 \to 0.8569$; test NLL exploded to $1.458$). Parametric scaling (Temperature Scaling) must be used.
