@@ -9,7 +9,7 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 M = os.path.join(HERE, "..", "..", "diabetes-tabtransformer", "research_extensions", "outputs", "metrics")
-OUT = os.path.join(HERE, "figures")
+OUT = os.path.join(HERE, "latex", "figures")
 BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#191919", "#666666", "#e3e3e3"
 plt.rcParams.update({"font.family": "Arial", "font.size": 9, "text.color": INK, "axes.labelcolor": INK,
                      "xtick.color": MUTED, "ytick.color": INK, "axes.edgecolor": "#b5b5b5",
@@ -126,7 +126,7 @@ def informative():
     d = d.groupby(["entry", "method"], sort=False)[["coverage_0", "coverage_1", "share_of_patients"]].mean()
     names = {"none": "No labs", "glucose_fasting": "Fasting only", "hba1c": "HbA1c only", "hba1c+glucose_fasting": "HbA1c + fasting",
              "glucose_fasting+glucose_postprandial": "Fasting + postprandial", "hba1c+glucose_fasting+glucose_postprandial": "All three"}
-    style = {"imposed": (ORANGE, "D", "Pattern imposed on everyone (Stage 9)"), "weighted": (BLUE, "o", "Weighted by ordering propensity"),
+    style = {"imposed": (ORANGE, "D", "Pattern imposed on everyone"), "weighted": (BLUE, "o", "Weighted by ordering propensity"),
              "oracle": ("white", "o", "Oracle: labelled patients in pattern")}
     fig, axes = plt.subplots(1, 2, figsize=(6.9, 2.9), sharey=True)
     for ax, col, t in zip(axes, ("coverage_0", "coverage_1"), ("Patients without diabetes", "Patients with diabetes")):
@@ -145,5 +145,52 @@ def informative():
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig7_informative.png"), bbox_inches="tight", facecolor="white"); plt.close(fig)
 
 
+def _flow(ax, x, y, w, h, title, lines, color):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1", fc="white", ec=color, lw=1.1))
+    ax.add_patch(FancyBboxPatch((x, y + h - 5), w, 5, boxstyle="round,pad=0,rounding_size=1", fc=color, ec=color, lw=1.1))
+    ax.text(x + w / 2, y + h - 2.6, title, ha="center", va="center", fontsize=7.6, color="white", weight="bold")
+    ax.text(x + 1.2, y + (h - 5) / 2, "\n".join(lines), ha="left", va="center", fontsize=6.6, linespacing=1.5)
+
+
+def _arrow(ax, a, b):
+    ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9, lw=1.1, color=MUTED, shrinkA=0, shrinkB=0))
+
+
+def framework():
+    """High-level view of the whole study (Introduction)."""
+    fig, ax = plt.subplots(figsize=(7.2, 4.1)); ax.axis("off"); ax.set_xlim(-1, 101); ax.set_ylim(-1, 57)
+    w, xs = 22.5, (0, 25.8, 51.6, 77.4)
+    top = (("1  Data", ["Kaggle: 100,000 records", "Leaking columns dropped", "3 seeds, 70/15/15 splits", "NHANES 2011–2016:", "7,413 adults (external)"]),
+           ("2  Robust training", ["Consensus features", "Missing-value flags", "Simulated missing tests", "and measurement noise", "Controls: MLP, boosting,", "TabPFN"]),
+           ("3  Calibration", ["Conformal thresholds per", "class and missing pattern", "Error budget split over", "sequential tests", "Weights for informative", "test ordering"]),
+           ("4  Triage output", ["Decide: diabetes likely", "or low-risk signal", "Defer: recommend next", "test, with the values", "that would decide"]))
+    for x, (t, ls) in zip(xs, top):
+        _flow(ax, x, 29, w, 27, t, ls, BLUE)
+    for x in xs[:3]:
+        _arrow(ax, (x + w + .3, 42), (x + 25.5, 42))
+    _flow(ax, 0, 0, 48.3, 19, "5  Evaluation", ["Accuracy and ROC-AUC under missing tests and noise", "Coverage, decided share and tests ordered per patient",
+                                                 "Transfer to NHANES; coverage by sex and ethnicity"], ORANGE)
+    _flow(ax, 51.6, 0, 48.3, 19, "6  Reproducible deployment", ["PHP API checked against the research code; Angular UI", "GitHub Actions: backend, frontend and end-to-end",
+                                                                "Docker Compose, AWS EC2 script, Ansible monitoring"], ORANGE)
+    ax.plot([88.6, 88.6], [29, 24], color=MUTED, lw=1.1); ax.plot([24, 88.6], [24, 24], color=MUTED, lw=1.1)
+    _arrow(ax, (24, 24), (24, 19.4)); _arrow(ax, (75.7, 24), (75.7, 19.4))
+    fig.savefig(os.path.join(OUT, "fig0_framework.png"), bbox_inches="tight", facecolor="white", dpi=300); plt.close(fig)
+
+
+def delivery():
+    """Continuous integration and delivery pipeline (deployment section)."""
+    fig, ax = plt.subplots(figsize=(7.2, 2.75)); ax.axis("off"); ax.set_xlim(-1, 101); ax.set_ylim(-1, 38)
+    _flow(ax, 0, 9, 17, 19, "Git push", ["Feature branch", "Pull request", "to main"], BLUE)
+    for y, t, l in ((26.5, "Backend CI", "PHPUnit, Python parity"), (13.2, "Frontend CI", "Vitest, production build"),
+                    (0, "Integration and E2E", "API, CORS, browser, Ansible")):
+        _flow(ax, 23, y, 28, 11, t, [l], BLUE)
+        _arrow(ax, (17.3, 18.5), (22.8, y + 5.5)); _arrow(ax, (51.3, y + 5.5), (56.8, 18.5))
+    _flow(ax, 57, 9, 18.5, 19, "Docker Compose", ["PHP + Apache API", "nginx + Angular", "Health-gated start"], BLUE)
+    _flow(ax, 81.5, 21, 18.5, 16, "AWS EC2", ["Ubuntu, port 80", "setup.sh"], ORANGE)
+    _flow(ax, 81.5, 0, 18.5, 16, "Ansible", ["node_exporter", "Idempotent"], ORANGE)
+    _arrow(ax, (75.8, 19), (81.3, 28)); _arrow(ax, (75.8, 18), (81.3, 9))
+    fig.savefig(os.path.join(OUT, "fig8_delivery.png"), bbox_inches="tight", facecolor="white", dpi=300); plt.close(fig)
+
+
 if __name__ == "__main__":
-    pipeline(); controls(); coverage(); sequential(); intervals(); informative()
+    framework(); delivery(); pipeline(); controls(); coverage(); sequential(); intervals(); informative()
