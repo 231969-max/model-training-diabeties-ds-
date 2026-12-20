@@ -3,7 +3,7 @@
 Part 1  coverage per missing-lab pattern: clean-calibrated vs pattern-calibrated.
 Part 2  coverage under random (MCAR) missingness, per-patient pattern.
 Part 3  sequential test ordering: how many labs are needed to reach a decision.
-Part 4  export of the seed-42 artifact served by the Flask API.
+Part 4  export of the seed-42 artifact served by the PHP API.
 
 Split use: thresholds come from Validation, the ordering policy from Train, and
 Test is used only for the reported numbers.
@@ -210,7 +210,7 @@ def main():
     save = lambda r, n: pd.DataFrame(r).to_csv(os.path.join(EXT_METRICS_DIR, n), index=False)
     save(cov_rows, "conformal_lab_patterns.csv"); save(mcar_rows, "conformal_mcar.csv")
     save(pol_rows, "conformal_test_ordering.csv"); save(rate_rows, "conformal_resolution_rates.csv")
-    with open(os.path.join(REPO_ROOT, "triage_artifact.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(REPO_ROOT, "backend", "models", "triage_artifact.json"), "w", encoding="utf-8") as f:
         json.dump(artifact, f)
     c = pd.DataFrame(cov_rows).groupby(["alpha", "model", "missing", "method"], sort=False).mean(numeric_only=True).drop(columns="seed")
     print(c.round(3).to_string())

@@ -1,18 +1,15 @@
-"""Tests for the triage core and API. Run: python -m pytest test_triage.py"""
-import numpy as np
-import pytest
+"""Tests for the research triage core. The PHP port is tested against it in backend/tests.
 
-import app as flask_app
-from triage_api import engine
-from triage_core import class_thresholds, conformal_quantile, prediction_sets
+Run: python -m pytest test_triage.py
+"""
+import numpy as np
+
+from triage_core import TriageEngine, class_thresholds, conformal_quantile, prediction_sets
+
+engine = TriageEngine("backend/models/triage_artifact.json")
 
 FULL = {"family_history_diabetes": 0, "age": 45, "physical_activity_minutes_per_week": 120, "bmi": 25,
         "systolic_bp": 118, "glucose_fasting": 95, "glucose_postprandial": 120, "hba1c": 5.4}
-
-
-@pytest.fixture
-def client():
-    return flask_app.app.test_client()
 
 
 def test_quantile_uses_finite_sample_correction():
@@ -42,11 +39,6 @@ def test_complete_but_ambiguous_record_defers_without_recommending_a_test():
     assert r["decision"] == "defer" and r["next_best_test"] is None
 
 
-def test_low_risk_result_carries_a_caution(client):
-    r = client.post("/api/triage", json={**FULL, "age": 22, "hba1c": 4.6}).json
-    assert r["decision"] == "low_risk" and "does not rule out" in r["caution"]
-
-
 def test_missing_labs_defer_and_recommend_a_missing_lab():
     r = engine.triage({"age": 52, "bmi": 29, "glucose_fasting": 110})
     assert r["decision"] == "defer"
@@ -63,23 +55,6 @@ def test_smaller_alpha_never_shrinks_the_set():
     for hb in np.linspace(5, 8, 13):
         rec = {**FULL, "hba1c": float(hb)}
         assert set(engine.triage(rec, 0.10)["prediction_set"]) <= set(engine.triage(rec, 0.05)["prediction_set"])
-
-
-def test_api_accepts_blank_strings_as_missing(client):
-    r = client.post("/api/triage", json={**FULL, "hba1c": "", "glucose_postprandial": None})
-    assert r.status_code == 200 and r.json["missing_features"] == ["glucose_postprandial", "hba1c"]
-
-
-@pytest.mark.parametrize("bad", [{}, [1], {"age": "abc"}, {"hba1c": 99}, {"age": "nan"},
-                                 {"age": 40, "alpha": 0.3}, {"age": 40, "alpha": None}, {"family_history_diabetes": 0.5}])
-def test_api_rejects_bad_input(client, bad):
-    r = client.post("/api/triage", json=bad)
-    assert r.status_code == 400 and r.json["success"] is False
-
-
-def test_page_renders_and_health_reports_real_models(client):
-    assert client.get("/triage").status_code == 200
-    assert client.get("/api/health").json["using_fallback_models"] is False
 
 
 def test_decision_intervals_agree_with_resubmitting_the_record():
@@ -103,8 +78,3 @@ def test_hba1c_intervals_put_the_high_risk_cutoff_near_the_ada_threshold():
     ivs = engine.triage({**rec, "glucose_fasting": 112})["next_best_test"]["decision_intervals"]
     high = [iv["from"] for iv in ivs if iv["decision"] == "high_risk"]
     assert high and 6.0 <= min(high) <= 7.0
-
-
-def test_page_explains_the_intervals(client):
-    html = client.get("/triage").get_data(as_text=True)
-    assert "decision_intervals" in html and "What each" in html

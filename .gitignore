@@ -16,3 +16,22 @@ researchpapers/
 
 # Public NHANES files, downloaded on demand by run_nhanes_validation.py
 diabetes-tabtransformer/data/nhanes/
+# Secrets and local settings
+.env
+*.pem
+
+# PHP
+backend/vendor/
+
+# LaTeX build files
+research/paper/latex/*.aux
+research/paper/latex/*.bbl
+research/paper/latex/*.blg
+research/paper/latex/*.log
+research/paper/latex/*.out
+research/paper/latex/*.spl
+research/paper/latex/*.fls
+research/paper/latex/*.fdb_latexmk
+
+# Playwright
+tests/e2e/test-results/

@@ -1,7 +1,7 @@
 """Missingness-conditional conformal triage: numpy-only inference core.
 
-Shared by the research experiments and the Flask API, so what is deployed is
-exactly what was evaluated. No PyTorch is needed at serving time: the robust
+Used by the research experiments. The deployed service, backend/src/TriageEngine.php, is a
+port of this module and is tested against its output. No PyTorch is needed at serving time: the robust
 TabTransformer (A4) has a single categorical token, so its Transformer encoder
 is a function of one 3-valued input and can be tabulated without approximation.
 """

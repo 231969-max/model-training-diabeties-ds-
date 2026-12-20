@@ -1,3 +1,15 @@
+<?php
+/** @var array<string, array{float, float}> $ranges valid input ranges from the model artifact */
+$fields = [
+    'age' => ['Age', 'years', 52],
+    'physical_activity_minutes_per_week' => ['Physical activity', 'min/week', 90],
+    'bmi' => ['BMI', 'kg/m²', 28.4],
+    'systolic_bp' => ['Systolic blood pressure', 'mmHg', 128],
+    'glucose_fasting' => ['Fasting glucose', 'mg/dL', 112],
+    'glucose_postprandial' => ['Postprandial glucose', 'mg/dL', ''],
+    'hba1c' => ['HbA1c', '%', ''],
+];
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -22,11 +34,10 @@
 <form id="f">
   <label>Family history of diabetes
     <select name="family_history_diabetes"><option value="">Not recorded</option><option value="0" selected>No</option><option value="1">Yes</option></select></label>
-  {% set L = {'age':('Age','years',52),'physical_activity_minutes_per_week':('Physical activity','min/week',90),'bmi':('BMI','kg/m²',28.4),'systolic_bp':('Systolic blood pressure','mmHg',128),'glucose_fasting':('Fasting glucose','mg/dL',112),'glucose_postprandial':('Postprandial glucose','mg/dL',''),'hba1c':('HbA1c','%','')} %}
-  {% for c, r in ranges.items() %}
-  <label>{{ L[c][0] }} <small>{{ L[c][1] }}, {{ r[0] }}–{{ r[1] }}</small>
-    <input name="{{ c }}" type="number" step="any" min="{{ r[0] }}" max="{{ r[1] }}" value="{{ L[c][2] }}" placeholder="Not measured"></label>
-  {% endfor %}
+<?php foreach ($ranges as $name => [$lo, $hi]): [$label, $unit, $value] = $fields[$name]; ?>
+  <label><?= $label ?> <small><?= "$unit, {$lo}–{$hi}" ?></small>
+    <input name="<?= $name ?>" type="number" step="any" min="<?= $lo ?>" max="<?= $hi ?>" value="<?= $value ?>" placeholder="Not measured"></label>
+<?php endforeach; ?>
   <label>Target coverage <select name="alpha"><option value="0.10">90%</option><option value="0.05">95%</option></select></label>
   <button>Assess record</button>
 </form>
@@ -59,6 +70,6 @@ document.getElementById('f').addEventListener('submit',async ev=>{
     else if(r.decision==='defer') add('p','All three glucose tests are in and the record is still ambiguous. Refer to a clinician.');
     if(r.caution) add('p',r.caution);
     add('p',`Estimated probability of diabetes: ${Math.min(99.9,100*r.probability_diabetic).toFixed(1)}%. Target coverage: ${Math.round(100*r.target_coverage)}%.`);
-  }catch(e){add('h2','Could not reach the API');add('p','Check that the Flask service is running.')}
+  }catch(e){add('h2','Could not reach the API');add('p','Check that the backend container is running.')}
 });
 </script></body></html>

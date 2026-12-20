@@ -1,0 +1,7 @@
+vendor
+tools
+.dockerignore
+Dockerfile
+.git
+.env
+*.md
