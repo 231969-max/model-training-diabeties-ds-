@@ -53,19 +53,19 @@ describe('App', () => {
     expect(app.predictionResult?.prediction).toBe(0);
   });
 
-  it('should re-render with the Flask response once it arrives', async () => {
+  it('should re-render with the API response once it arrives', async () => {
     const fixture = TestBed.createComponent(App);
     const http = TestBed.inject(HttpTestingController);
     await fixture.whenStable();
     http.expectOne((r) => r.url.endsWith('/api/health')).flush({ status: 'healthy' });
     await fixture.whenStable();
     http.expectOne((r) => r.url.endsWith('/api/predict')).flush({
-      success: true, model_name: 'Random Forest Classifier', prediction: 1, label: 'From Flask',
+      success: true, model_name: 'Random Forest Classifier', prediction: 1, label: 'From API',
       probability_non_diabetic: 12.5, probability_diabetic: 87.5, status_level: 'danger'
     });
     await fixture.whenStable();
     const text = (fixture.nativeElement as HTMLElement).querySelector('#prediction-result-display')?.textContent;
-    expect(text).toContain('Live Flask API');
+    expect(text).toContain('Live PHP API');
     expect(text).toContain('87.5%');
   });
 });

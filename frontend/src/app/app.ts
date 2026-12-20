@@ -36,7 +36,7 @@ export interface PredictionResult {
     prob_1: number;
   };
   metrics: ModelSpec;
-  source: 'live-flask-api' | 'client-inference-engine';
+  source: 'live-api' | 'client-inference-engine';
 }
 
 @Component({
@@ -54,7 +54,9 @@ export class App implements OnInit {
 
   // Backend connection status
   public readonly backendStatus = signal<'connected' | 'offline' | 'checking'>('checking');
-  public readonly backendUrl = 'http://127.0.0.1:5000';
+  // Same origin in Docker, on EC2 (nginx proxies /api) and under ng serve (proxy.conf.json).
+  // GitHub Pages hosts no API, so there the page can only reach a backend on the visitor's machine.
+  public readonly backendUrl = location.hostname.endsWith('.github.io') ? 'http://localhost:5000' : '';
 
   // Model Specs
   public readonly modelSpecs: Record<string, ModelSpec> = {
@@ -283,7 +285,7 @@ export class App implements OnInit {
     // Calculate baseline prediction immediately (instant UI feedback & offline resiliency)
     this.runClientSideInference();
 
-    // Attempt live call to Flask backend API
+    // Attempt live call to the PHP backend API
     this.http.post<any>(`${this.backendUrl}/api/predict`, payload).subscribe({
       next: (res) => {
         this.isSubmitting = false;
@@ -305,7 +307,7 @@ export class App implements OnInit {
               prob_1: res.shadow_model?.probability_diabetic ?? 0
             },
             metrics: res.model_metrics || this.modelSpecs[this.selectedModelKey],
-            source: 'live-flask-api'
+            source: 'live-api'
           };
         }
       },
