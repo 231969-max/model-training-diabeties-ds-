@@ -1,110 +1,40 @@
-name: CI/CD Pipeline - Test, Build & Deploy Angular to GitHub Pages
+name: Deploy dashboard to GitHub Pages
 
+# Publishes the static Angular build. The full system with the API is deployed on EC2.
 on:
   push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: 'pages'
+  group: pages
   cancel-in-progress: true
 
 jobs:
-  # =========================================================================
-  # STAGE 1: CI (Validation, Unit Testing, and Production Build)
-  # =========================================================================
-  ci-build-and-test:
-    name: 'CI - Validation & Build'
+  deploy:
+    name: Test, build and publish
     runs-on: ubuntu-latest
     steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: 🐍 Set up Python 3.12 for Flask Backend
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-          cache: 'pip'
-
-      - name: 📦 Install Backend Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: 🧪 Execute Flask Backend Unit Tests
-        run: |
-          python test_app.py
-
-      - name: 🟢 Set up Node.js 22.x for Angular Frontend
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'npm'
+          node-version: 24
+          cache: npm
           cache-dependency-path: frontend/package-lock.json
-
-      - name: 📦 Install Frontend npm Dependencies
+      - name: Test and build
         working-directory: frontend
-        run: npm ci
-
-      - name: 🧪 Run Angular Unit Tests (Vitest)
-        working-directory: frontend
-        run: npm run test:ci
-
-      - name: 🏗️ Build Angular Frontend for GitHub Pages
-        working-directory: frontend
-        run: npm run build:gh-pages
-
-      - name: 📄 Configure Single-Page Routing (404.html & .nojekyll)
         run: |
-          cp frontend/dist/frontend/browser/index.html frontend/dist/frontend/browser/404.html
-          touch frontend/dist/frontend/browser/.nojekyll
-
-      - name: 📤 Upload Build Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: angular-dist
-          path: frontend/dist/frontend/browser
-
-      - name: 📤 Upload GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: frontend/dist/frontend/browser
-
-  # =========================================================================
-  # STAGE 2: CD (Automated Deployment to GitHub Pages)
-  # =========================================================================
-  cd-deploy-github-pages:
-    name: 'CD - Deployment to GitHub Pages'
-    needs: ci-build-and-test
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: 📥 Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: 📥 Download Built Frontend Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: angular-dist
-          path: ./dist-deploy
-
-      - name: 🚀 Deploy to gh-pages Branch
+          npm ci
+          npm run test:ci
+          npm run build:gh-pages
+          cp dist/frontend/browser/index.html dist/frontend/browser/404.html
+          touch dist/frontend/browser/.nojekyll
+      - name: Push to the gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist-deploy
+          publish_dir: frontend/dist/frontend/browser
           force_orphan: true
-
-      - name: 🚀 Deploy to GitHub Pages (Native Actions)
-        id: deployment
-        uses: actions/deploy-pages@v4
-        continue-on-error: true

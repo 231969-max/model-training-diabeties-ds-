@@ -1,0 +1,55 @@
+name: Integration and E2E
+
+# Quality gate: builds the real images, starts them together and tests them from outside.
+on:
+  push:
+    branches: [main, dev-branch]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Containers, API, browser and Ansible
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint shell scripts
+        run: shellcheck deploy/ec2/setup.sh tests/e2e/api.sh
+
+      - name: Build images and wait until both services are healthy
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: API, proxy and CORS checks
+        run: bash tests/e2e/api.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Browser tests (Playwright)
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Install monitoring with Ansible
+        run: docker compose run --rm ansible
+
+      - name: Second Ansible run must change nothing
+        run: |
+          docker compose run --rm ansible | tee second-run.log
+          test "$(grep -c 'changed=0 .*failed=0' second-run.log)" -eq 2
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop services
+        if: always()
+        run: docker compose down
