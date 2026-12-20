@@ -1,0 +1,528 @@
+{
+ "random_forest": {
+  "numerical": [
+   {
+    "name": "age",
+    "mean": 50.09616666666667,
+    "scale": 15.611513442719838
+   },
+   {
+    "name": "alcohol_consumption_per_week",
+    "mean": 2.0051833333333335,
+    "scale": 1.424168693093936
+   },
+   {
+    "name": "physical_activity_minutes_per_week",
+    "mean": 119.22405,
+    "scale": 84.61603936762916
+   },
+   {
+    "name": "diet_score",
+    "mean": 5.996473333333333,
+    "scale": 1.7810294483684304
+   },
+   {
+    "name": "sleep_hours_per_day",
+    "mean": 6.995453333333333,
+    "scale": 1.09568608391678
+   },
+   {
+    "name": "screen_time_hours_per_day",
+    "mean": 5.995291666666667,
+    "scale": 2.465497785761979
+   },
+   {
+    "name": "family_history_diabetes",
+    "mean": 0.2195,
+    "scale": 0.41390790038364816
+   },
+   {
+    "name": "hypertension_history",
+    "mean": 0.2524666666666667,
+    "scale": 0.43442749554889926
+   },
+   {
+    "name": "cardiovascular_history",
+    "mean": 0.07911666666666667,
+    "scale": 0.26992076563729256
+   },
+   {
+    "name": "bmi",
+    "mean": 25.604343333333333,
+    "scale": 3.5875615398376404
+   },
+   {
+    "name": "waist_to_hip_ratio",
+    "mean": 0.8561573333333333,
+    "scale": 0.046818485447049175
+   },
+   {
+    "name": "systolic_bp",
+    "mean": 115.78003333333334,
+    "scale": 14.27752714345948
+   },
+   {
+    "name": "diastolic_bp",
+    "mean": 75.22973333333333,
+    "scale": 8.206624718008143
+   },
+   {
+    "name": "heart_rate",
+    "mean": 69.62495,
+    "scale": 8.40504337669751
+   },
+   {
+    "name": "cholesterol_total",
+    "mean": 185.91031666666666,
+    "scale": 31.95341202803005
+   },
+   {
+    "name": "hdl_cholesterol",
+    "mean": 54.07973333333333,
+    "scale": 10.240181114717759
+   },
+   {
+    "name": "ldl_cholesterol",
+    "mean": 102.87986666666667,
+    "scale": 33.33102610655057
+   },
+   {
+    "name": "triglycerides",
+    "mean": 121.36271666666667,
+    "scale": 43.43920794190108
+   },
+   {
+    "name": "glucose_fasting",
+    "mean": 111.11381666666666,
+    "scale": 13.581023369628259
+   },
+   {
+    "name": "glucose_postprandial",
+    "mean": 160.05576666666667,
+    "scale": 30.862638525336028
+   },
+   {
+    "name": "insulin_level",
+    "mean": 9.064719166666665,
+    "scale": 4.9507493265632
+   },
+   {
+    "name": "hba1c",
+    "mean": 6.522205166666667,
+    "scale": 0.81165541882417
+   },
+   {
+    "name": "diabetes_risk_score",
+    "mean": 30.196345,
+    "scale": 9.07533862403905
+   },
+   {
+    "name": "daily_water_intake_liters",
+    "mean": 2.297674833333333,
+    "scale": 0.6513493266033511
+   },
+   {
+    "name": "fruit_vegetable_servings_per_day",
+    "mean": 3.1945333333333332,
+    "scale": 1.7866981042010304
+   },
+   {
+    "name": "annual_health_checkups",
+    "mean": 1.4073,
+    "scale": 1.092584112704067
+   },
+   {
+    "name": "waist_circumference_cm",
+    "mean": 88.57432833333334,
+    "scale": 12.352688417190699
+   },
+   {
+    "name": "daily_steps",
+    "mean": 6802.104033333333,
+    "scale": 2386.98242582074
+   },
+   {
+    "name": "resting_respiratory_rate",
+    "mean": 15.525466666666667,
+    "scale": 2.4809779218866272
+   },
+   {
+    "name": "vitamin_d_level_ng_ml",
+    "mean": 28.615309999999997,
+    "scale": 8.91200609312516
+   },
+   {
+    "name": "medication_adherence_score",
+    "mean": 7.354966666666667,
+    "scale": 1.679010918831547
+   }
+  ],
+  "categorical": [
+   {
+    "name": "gender",
+    "values": [
+     "Female",
+     "Male",
+     "Other"
+    ]
+   },
+   {
+    "name": "ethnicity",
+    "values": [
+     "Asian",
+     "Black",
+     "Hispanic",
+     "Other",
+     "White"
+    ]
+   },
+   {
+    "name": "education_level",
+    "values": [
+     "Graduate",
+     "Highschool",
+     "No formal",
+     "Postgraduate"
+    ]
+   },
+   {
+    "name": "income_level",
+    "values": [
+     "High",
+     "Low",
+     "Lower-Middle",
+     "Middle",
+     "Upper-Middle"
+    ]
+   },
+   {
+    "name": "employment_status",
+    "values": [
+     "Employed",
+     "Retired",
+     "Student",
+     "Unemployed"
+    ]
+   },
+   {
+    "name": "smoking_status",
+    "values": [
+     "Current",
+     "Former",
+     "Never"
+    ]
+   },
+   {
+    "name": "stress_level",
+    "values": [
+     "High",
+     "Low",
+     "Moderate"
+    ]
+   },
+   {
+    "name": "salt_intake_level",
+    "values": [
+     "High",
+     "Low",
+     "Moderate"
+    ]
+   }
+  ]
+ },
+ "logistic_regression": {
+  "numerical": [
+   {
+    "name": "age",
+    "mean": 50.12041,
+    "scale": 15.6045215060219
+   },
+   {
+    "name": "alcohol_consumption_per_week",
+    "mean": 2.00367,
+    "scale": 1.417771678056802
+   },
+   {
+    "name": "physical_activity_minutes_per_week",
+    "mean": 118.91164,
+    "scale": 84.4092404450508
+   },
+   {
+    "name": "diet_score",
+    "mean": 5.994787,
+    "scale": 1.7809454019230908
+   },
+   {
+    "name": "sleep_hours_per_day",
+    "mean": 6.9978180000000005,
+    "scale": 1.0946169370496694
+   },
+   {
+    "name": "screen_time_hours_per_day",
+    "mean": 5.996468,
+    "scale": 2.468393713526268
+   },
+   {
+    "name": "family_history_diabetes",
+    "mean": 0.21941,
+    "scale": 0.41384689427371574
+   },
+   {
+    "name": "hypertension_history",
+    "mean": 0.2508,
+    "scale": 0.4334735978119083
+   },
+   {
+    "name": "cardiovascular_history",
+    "mean": 0.0792,
+    "scale": 0.2700506619136491
+   },
+   {
+    "name": "bmi",
+    "mean": 25.612652999999998,
+    "scale": 3.5866868000413694
+   },
+   {
+    "name": "waist_to_hip_ratio",
+    "mean": 0.856078,
+    "scale": 0.04683703573028507
+   },
+   {
+    "name": "systolic_bp",
+    "mean": 115.79961,
+    "scale": 14.284001324835419
+   },
+   {
+    "name": "diastolic_bp",
+    "mean": 75.23249,
+    "scale": 8.204208578522367
+   },
+   {
+    "name": "heart_rate",
+    "mean": 69.63287,
+    "scale": 8.371911703016224
+   },
+   {
+    "name": "cholesterol_total",
+    "mean": 185.97811,
+    "scale": 32.01284540349233
+   },
+   {
+    "name": "hdl_cholesterol",
+    "mean": 54.04279,
+    "scale": 10.267322874824771
+   },
+   {
+    "name": "ldl_cholesterol",
+    "mean": 103.00043,
+    "scale": 33.390088796154764
+   },
+   {
+    "name": "triglycerides",
+    "mean": 121.46265,
+    "scale": 43.372402112143845
+   },
+   {
+    "name": "glucose_fasting",
+    "mean": 111.11712,
+    "scale": 13.59554202323688
+   },
+   {
+    "name": "glucose_postprandial",
+    "mean": 160.03505,
+    "scale": 30.93531705829924
+   },
+   {
+    "name": "insulin_level",
+    "mean": 9.0612424,
+    "scale": 4.954034763951727
+   },
+   {
+    "name": "hba1c",
+    "mean": 6.520776200000001,
+    "scale": 0.8139169438668543
+   },
+   {
+    "name": "diabetes_risk_score",
+    "mean": 30.222362,
+    "scale": 9.061459548050523
+   },
+   {
+    "name": "daily_water_intake_liters",
+    "mean": 2.2978409999999996,
+    "scale": 0.6505467060242485
+   },
+   {
+    "name": "fruit_vegetable_servings_per_day",
+    "mean": 3.19452,
+    "scale": 1.7817468870745923
+   },
+   {
+    "name": "annual_health_checkups",
+    "mean": 1.4078,
+    "scale": 1.0945040703441902
+   },
+   {
+    "name": "waist_circumference_cm",
+    "mean": 88.598351,
+    "scale": 12.373634113743586
+   },
+   {
+    "name": "daily_steps",
+    "mean": 6801.72867,
+    "scale": 2386.611306696176
+   },
+   {
+    "name": "resting_respiratory_rate",
+    "mean": 15.52719,
+    "scale": 2.483723153634479
+   },
+   {
+    "name": "vitamin_d_level_ng_ml",
+    "mean": 28.555284,
+    "scale": 8.890876406707271
+   },
+   {
+    "name": "medication_adherence_score",
+    "mean": 7.352499,
+    "scale": 1.6826536646021368
+   }
+  ],
+  "categorical": [
+   {
+    "name": "gender",
+    "values": [
+     "Female",
+     "Male",
+     "Other"
+    ]
+   },
+   {
+    "name": "ethnicity",
+    "values": [
+     "Asian",
+     "Black",
+     "Hispanic",
+     "Other",
+     "White"
+    ]
+   },
+   {
+    "name": "education_level",
+    "values": [
+     "Graduate",
+     "Highschool",
+     "No formal",
+     "Postgraduate"
+    ]
+   },
+   {
+    "name": "income_level",
+    "values": [
+     "High",
+     "Low",
+     "Lower-Middle",
+     "Middle",
+     "Upper-Middle"
+    ]
+   },
+   {
+    "name": "employment_status",
+    "values": [
+     "Employed",
+     "Retired",
+     "Student",
+     "Unemployed"
+    ]
+   },
+   {
+    "name": "smoking_status",
+    "values": [
+     "Current",
+     "Former",
+     "Never"
+    ]
+   },
+   {
+    "name": "stress_level",
+    "values": [
+     "High",
+     "Low",
+     "Moderate"
+    ]
+   },
+   {
+    "name": "salt_intake_level",
+    "values": [
+     "High",
+     "Low",
+     "Moderate"
+    ]
+   }
+  ],
+  "coef": [
+   0.05063322700856974,
+   -0.014398217718217818,
+   -0.045886353805329565,
+   -0.007981243328434882,
+   -0.006753155983483102,
+   -0.0004988410273505224,
+   0.08376105986330715,
+   -0.0053503081608341435,
+   0.013858646516832544,
+   0.01514109936246706,
+   0.01952269826252905,
+   0.005899977026634239,
+   -0.012730802734751082,
+   -0.0023396627343241555,
+   -0.012431075764113016,
+   -0.016367174884586458,
+   0.02755804853785106,
+   0.013978963136543131,
+   0.21343251588831083,
+   0.01308034844653059,
+   -0.002751366769232795,
+   2.7822878134498983,
+   0.11549989488475937,
+   -0.004992975834215231,
+   0.007022481978674777,
+   0.005951080683031226,
+   0.004177720646158058,
+   -0.01903353603466492,
+   0.010354589203598516,
+   0.004463376546123878,
+   0.013499057124099578,
+   0.05439759223888133,
+   0.05808127927696525,
+   0.18578475639569467,
+   0.0520270992975125,
+   0.055540605811113954,
+   0.058336644871162066,
+   0.0814887133225928,
+   0.0508705646091477,
+   0.09618391607852643,
+   0.08241770555361103,
+   0.0985344186251899,
+   0.02112758765420369,
+   0.10064470785140306,
+   0.057027094696118906,
+   0.049509470213976566,
+   0.04523223231585375,
+   0.04585012283417728,
+   0.0760127965003939,
+   0.05865045855175643,
+   0.06344184832635028,
+   0.10015852453303116,
+   0.09291616568276256,
+   0.11201983997737967,
+   0.09332762225140247,
+   0.10076575522936913,
+   0.11031594167336715,
+   0.08718193100879856,
+   0.11876725515822226,
+   0.09033885232423615,
+   0.08915752042907701
+  ],
+  "intercept": 0.30007430666431617
+ }
+}

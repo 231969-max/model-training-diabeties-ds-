@@ -1,0 +1,8 @@
+# EC2: only the frontend is public, on port 80. The API is reached through its nginx proxy.
+# docker compose -f compose.yaml -f compose.prod.yaml up -d --build --wait
+services:
+  backend:
+    ports: !reset []
+  frontend:
+    ports: !override
+      - "80:4200"

@@ -1,0 +1,63 @@
+# Installs monitoring tools in the running containers and starts a Prometheus exporter in each.
+# A second run must report changed=0.
+- name: Install monitoring in the application containers
+  hosts: app
+  gather_facts: false
+  vars:
+    exporter_port: 9100
+
+  tasks:
+    - name: Install Python, which Ansible modules need
+      ansible.builtin.raw: |
+        command -v python3 >/dev/null && exit 0
+        if command -v apk >/dev/null; then apk add --no-cache python3; else apt-get update -qq && apt-get install -y -qq python3; fi
+        echo INSTALLED
+      register: bootstrap
+      changed_when: "'INSTALLED' in bootstrap.stdout"
+
+    - name: Gather facts
+      ansible.builtin.setup:
+        gather_subset: [min]
+
+    - name: Install monitoring packages (Debian)
+      ansible.builtin.apt:
+        name: ["{{ exporter_package }}", htop, procps]
+        state: present
+        install_recommends: false
+        update_cache: true
+        cache_valid_time: 86400
+      when: ansible_facts.os_family == "Debian"
+
+    - name: Install monitoring packages (Alpine)
+      community.general.apk:
+        name: ["{{ exporter_package }}", htop, procps]
+        state: present
+        update_cache: false
+        no_cache: true
+      when: ansible_facts.os_family == "Alpine"
+
+    - name: Check whether the exporter is running
+      ansible.builtin.command: pgrep -f {{ exporter_command }}
+      register: exporter
+      changed_when: false
+      failed_when: exporter.rc > 1
+
+    - name: Start the exporter
+      ansible.builtin.shell: >-
+        nohup {{ exporter_command }} --web.listen-address=127.0.0.1:{{ exporter_port }} >/tmp/exporter.log 2>&1 &
+      changed_when: true
+      when: exporter.rc == 1
+
+    - name: Wait until the exporter serves metrics
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ exporter_port }}/metrics"
+        return_content: true
+      register: metrics
+      until: metrics.status == 200
+      retries: 10
+      delay: 1
+
+    - name: Check that the metrics describe this host
+      ansible.builtin.assert:
+        that: "'node_load1' in metrics.content"
+        success_msg: "{{ inventory_hostname }}: exporter is serving node metrics"

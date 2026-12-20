@@ -1,0 +1,12 @@
+{
+    "name": "diabetes-triage/backend",
+    "description": "PHP REST API for diabetes prediction and missingness-aware triage",
+    "type": "project",
+    "license": "proprietary",
+    "require": { "php": ">=8.3" },
+    "require-dev": { "phpunit/phpunit": "^12.0" },
+    "autoload": { "psr-4": { "Diabetes\\": "src/" } },
+    "autoload-dev": { "psr-4": { "Diabetes\\Tests\\": "tests/" } },
+    "scripts": { "test": "phpunit", "start": "php -S 0.0.0.0:5000 public/index.php" },
+    "config": { "sort-packages": true }
+}

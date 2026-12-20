@@ -24,8 +24,11 @@
         </div>
         <div class="badge-tag backend-badge" [ngClass]="{'connected': backendStatus() === 'connected', 'offline': backendStatus() === 'offline'}">
           <span class="status-dot" [ngClass]="backendStatus() === 'connected' ? 'dot-green' : 'dot-blue'"></span>
-          <span>{{ backendStatus() === 'connected' ? 'Flask Backend (Port 5000)' : 'GitHub Pages Standalone' }}</span>
+          <span>{{ backendStatus() === 'connected' ? 'PHP API connected' : 'Standalone (no API)' }}</span>
         </div>
+        @if (backendStatus() === 'connected') {
+          <a class="badge-tag" id="triage-link" [href]="backendUrl + '/triage'">Assess a record with missing labs &rarr;</a>
+        }
       </div>
     </div>
 
@@ -287,7 +290,7 @@
         <div class="result-header">
           <span class="model-in-use-tag">{{ predictionResult.model_name }}</span>
           <span class="source-tag" [ngClass]="predictionResult.source">
-            {{ predictionResult.source === 'live-flask-api' ? '⚡ Live Flask API' : '🛡️ Built-in Engine' }}
+            {{ predictionResult.source === 'live-api' ? '⚡ Live PHP API' : '🛡️ Built-in Engine' }}
           </span>
         </div>
 
@@ -381,7 +384,7 @@
           <li>
             <span class="list-bullet">✓</span>
             <div>
-              <strong>CI Validation:</strong> GitHub Actions triggers on every git push to <code>main</code>, running linting, test suites, and Angular production builds.
+              <strong>CI Validation:</strong> Separate GitHub Actions workflows test the backend, the frontend and the running containers together.
             </div>
           </li>
           <li>
@@ -393,7 +396,7 @@
           <li>
             <span class="list-bullet">✓</span>
             <div>
-              <strong>Flask REST API:</strong> Dual-model Python service exposing <code>/api/predict</code> with CORS and robust error handling.
+              <strong>PHP REST API:</strong> Exposes <code>/api/predict</code> (baseline models) and <code>/api/triage</code> (the proposed model for incomplete records).
             </div>
           </li>
         </ul>
@@ -403,6 +406,6 @@
   </main>
 
   <footer class="app-footer">
-    <p>Clinical Diabetes Risk Predictor &bull; Angular Frontend &amp; Flask Backend Monorepo &bull; Automated GitHub CI/CD</p>
+    <p>Clinical Diabetes Risk Predictor &bull; Angular Frontend &amp; PHP Backend Monorepo &bull; Automated GitHub CI/CD</p>
   </footer>
 </div>
