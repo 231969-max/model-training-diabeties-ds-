@@ -11,8 +11,9 @@
 \begin{document}
 \begin{frontmatter}
 \title{Diabetes Prediction from Incomplete Laboratory Records: Missingness-Conditional Conformal Triage with a Robust TabTransformer}
-\author{\placeholder{Author names}}
-\affiliation{organization={\placeholder{Department, university}}, city={\placeholder{City}}, country={\placeholder{Country}}}
+\author{Areej Anwaar\fnref{id}}
+\fntext[id]{Student ID: 231969.}
+\affiliation{organization={Department of Creative Technologies, Air University}, city={Islamabad}, country={Pakistan}}
 
 \begin{abstract}
 Models for diabetes prediction are normally evaluated on complete records, but laboratory tests are often missing in practice. A conventionally trained TabTransformer falls from 92.1\% accuracy to 60.0\% when HbA1c is absent. We propose missingness-conditional conformal triage: a TabTransformer trained with simulated missingness, whose decision thresholds are calibrated for each pattern of missing inputs, and which either decides or recommends the next test. Previous diabetes studies report accuracy, explanations or calibration on complete records. Conformal methods for missing values were tested on general benchmarks with one prediction per record. Neither addresses which test to order next. Experiments use 100,000 public records and 7,413 adults from NHANES 2011--2016. The main results are: (1) without HbA1c, the proposed training raises accuracy to 84.6\%; (2) matched controls show that this gain comes from the training procedure, not from attention; (3) at a 90\% target, triage covers 94.7\% of patients with 1.52 tests instead of three; (4) the learned cut-offs, HbA1c 6.50\% and fasting glucose 126 mg/dL, match the diagnostic thresholds; (5) when clinicians choose the tests, weighting raises coverage of diabetic patients with only fasting glucose from 73.2\% to 90.2\%; (6) on NHANES the model reaches ROC-AUC 0.960 without retraining. High-risk decisions are reliable (95.8\% correct); low-risk decisions are not (81.4\%). The system is released as tested containers with an automated delivery pipeline.
@@ -453,7 +454,7 @@ Changes are made on a branch and tested by three workflows that run independentl
 
 \subsection{Containers, cloud and configuration}\label{sec:cloud}
 
-Both images use multi-stage builds, so package managers, tests and development tools stay out of the final image. The health endpoint loads every model file and returns an error if one cannot be read, and Compose does not start the frontend until it succeeds. On a server, a second Compose file publishes only the frontend, on port 80. A setup script for Ubuntu installs Docker, obtains the code and starts the system, and can be passed to a new EC2 instance as start-up data. \placeholder{Add the public EC2 address and the date of deployment, or delete this note.}
+Both images use multi-stage builds, so package managers, tests and development tools stay out of the final image. The health endpoint loads every model file and returns an error if one cannot be read, and Compose does not start the frontend until it succeeds. On a server, a second Compose file publishes only the frontend, on port 80. A setup script for Ubuntu installs Docker, obtains the code and starts the system, and can be passed to a new EC2 instance as start-up data. On 20 December 2026 the script was run on a new t3.small instance in the Stockholm region, and the same nine HTTP checks and two browser tests passed against its public address.
 
 Monitoring is configured with Ansible, which connects to the running containers listed in an inventory file. The playbook installs a Prometheus node exporter, starts it and verifies that it returns metrics. It is idempotent: a second run reports no changes, and the integration workflow enforces this.
 
@@ -494,7 +495,7 @@ The Kaggle dataset, the exported models, the experiment outputs and all code are
 Section~\ref{sec:deployment}. NHANES files are public \cite{nhanes}.
 
 \section*{Declaration of competing interest}
-\placeholder{Confirm: the authors declare that they have no competing interests.}
+The author declares no competing interests.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
